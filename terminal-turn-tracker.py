@@ -2,11 +2,12 @@
 
 # A simple TUI app to track exploration turns in old school RPGs.
 
-# TODO: Make this a real TUI and print current stats between turns.
+# TODO: Make this a real TUI and print current stats between turns. Replace csv with json so that data types are preserved.
 
 import os
 import sys
 import csv
+import curses
 
 action = None
 turnCount = None
@@ -142,6 +143,7 @@ def resetAllVariables():
     global wmInterval
     global ignoreWanderingMonsters
     global restInterval
+    global potionTime
     global ignoreRest
     turnCount = 0
     muLightTime = -1
@@ -151,6 +153,7 @@ def resetAllVariables():
     wmInterval = 2
     ignoreWanderingMonsters = False
     restInterval = 6
+    potionTime = -1
     ignoreRest = False 
     print('All variables set to initial state.')
 
@@ -271,8 +274,9 @@ def optionsMenu():
 def wmOptions(): # Configure wandering monsters. TODO: add options to disable wandering monster checks
     global wmInterval
     global ignoreWanderingMonsters
-    wmOptionSelect = input('\nWould you like to change the [f]requency of wandering monsters checks, [t]oggle them on or off, or [r]eturn to a previous menu?\n\n')
+    wmOptionSelect = None
     while wmOptionSelect != 'r':
+        wmOptionSelect = input('\nWould you like to change the [f]requency of wandering monsters checks, [t]oggle them on or off, or [r]eturn to a previous menu?\n\n')
         match wmOptionSelect:
             case 'f':
                 wmConfigTurns = input('\nHow often (in number of turns) would you like to check for wandering monsters? ')
@@ -354,6 +358,7 @@ def setRestFreq():
         print(f'\nRest interval set to {restInterval}')
 
 def toggleRest():
+    global ignoreRest
     if ignoreRest == False:
         ignoreRest = True
         print('\nNow ignoring rest requirements.')
@@ -372,19 +377,19 @@ def snuffLight():
         snuffTarget = input('\nWould you like to snuff out a [t]orch, [l]antern, [c]leric\'s light spell, [m]agic user\'s light spell, a [p]otion of light, or [r]eturn? ')
         match snuffTarget:
             case 't': # Second level option
-                torchTime = 0
+                torchTime = -1
                 print('\nTorch snuffed')
             case 'l': # Second level option
-                lanternTime = 0
+                lanternTime = -1
                 print('\nLantern snuffed')
             case 'c': # Second level option
-                clLightTime = 0
+                clLightTime = -1
                 print('\nCleric spell snuffed')    
             case 'm': # Second level option
-                muLightTime = 0
+                muLightTime = -1
                 print('\nMagic user spell snuffed')
             case 'p': # Second level option
-                potionTime = 0
+                potionTime = -1
                 print('\nPotion of light snuffed')
             case 'r': # Second level option
                 pass
@@ -412,6 +417,8 @@ def resetLanternTime():
         print(f'Turns remaining set to {lanternTime}')
 
 def resetCasterTime():
+    global muLightTime
+    global clLightTime
     casterLightConfig = None
     while casterLightConfig != 'r':
         casterLightConfig = input('\nAre you adjusting the count for a [m]agic user or a [c]leric (or would you like to [r]eturn)? ')
